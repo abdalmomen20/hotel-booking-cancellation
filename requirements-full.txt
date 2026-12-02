@@ -1,0 +1,8 @@
+-r requirements.txt
+pyyaml
+matplotlib
+seaborn
+imbalanced-learn
+jupyter
+pytest
+httpx

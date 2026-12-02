@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hotel Booking Cancellation Predictor</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --ok: #22c55e;
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.15);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #1e293b 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .title-block h1 {
+      margin: 0 0 6px;
+      font-size: 1.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    .title-block p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 680px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--warn);
+    }
+
+    .status-dot.online {
+      background: var(--ok);
+    }
+
+    .status-dot.offline {
+      background: var(--danger);
+    }
+
+    .notice {
+      background: var(--warn-bg);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      font-size: 0.88rem;
+      margin-bottom: 22px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 9px 15px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-2);
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #082f49;
+      font-weight: 700;
+      border: none;
+      padding: 12px 22px;
+      width: 100%;
+      font-size: 1rem;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 1rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+    }
+
+    .section-block + .section-block {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .field input,
+    .field select {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font: inherit;
+      font-size: 0.92rem;
+      outline: none;
+      width: 100%;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--accent);
+    }
+
+    .field input[readonly] {
+      background: rgba(15, 23, 42, 0.55);
+      color: #cbd5e1;
+      border-style: dashed;
+    }
+
+    .result-panel {
+      position: sticky;
+      top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .prediction-box {
+      padding: 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      text-align: center;
+    }
+
+    .prediction-box.stay {
+      background: var(--ok-bg);
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    .prediction-box.cancel {
+      background: var(--danger-bg);
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .prediction-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .prediction-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      margin: 6px 0 4px;
+    }
+
+    .source-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: var(--surface);
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .prob-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .prob-row-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      margin-bottom: 4px;
+    }
+
+    .bar-track {
+      height: 10px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .bar-fill.stay {
+      background: var(--ok);
+    }
+
+    .bar-fill.cancel {
+      background: var(--danger);
+    }
+
+    .error-box {
+      display: none;
+      background: var(--danger-bg);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      white-space: pre-wrap;
+    }
+
+    .error-box.visible {
+      display: block;
+    }
+
+    details {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    details pre {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      overflow-x: auto;
+      color: #cbd5e1;
+      max-height: 240px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-block">
+        <h1>Hotel Booking Cancellation Predictor</h1>
+        <p>Enter booking attributes below to estimate cancellation risk using the trained ML pipeline.</p>
+      </div>
+      <div class="status-pill" id="apiStatus">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">Checking API options...</span>
+      </div>
+    </header>
+
+    <div class="notice">
+      <strong>Note:</strong> The model was trained on a balanced (oversampled) dataset for educational demonstration,
+      so predicted cancellation probabilities are higher than the raw dataset rate. Use the class prediction or compare
+      probabilities across bookings.
+    </div>
+
+    <div class="toolbar">
+      <button type="button" class="btn-secondary" id="presetLowBtn">Preset: Low-Risk Resort Stay</button>
+      <button type="button" class="btn-secondary" id="presetHighBtn">Preset: High-Risk City Non-Refund</button>
+      <button type="button" class="btn-secondary" id="resetBtn">Reset Defaults</button>
+    </div>
+
+    <div class="layout">
+      <form class="card" id="bookingForm">
+        <div class="section-block">
+          <h2 class="section-title">1. Hotel &amp; Stay Details</h2>
+          <div class="grid-form">
+            <div class="field">
+              <label for="hotel">Hotel</label>
+              <select id="hotel" name="hotel"></select>
+            </div>
+            <div class="field">
+              <label for="lead_time">Lead Time (days)</label>
+              <input id="lead_time" name="lead_time" type="number" min="0" max="730" step="1" value="35" required />
+            </div>
+            <div class="field">
+              <label for="total_nights">Total Nights</label>
+              <input id="total_nights" name="total_nights" type="number" min="1" max="60" step="1" value="3" required />
+            </div>
+            <div class="field">
+              <label for="average_daily_rate">Average Daily Rate (ADR)</label>
+              <input id="average_daily_rate" name="average_daily_rate" type="number" min="0" max="1000" step="0.01" value="105" required />
+            </div>
+            <div class="field">
+              <label for="arrival_weekday">Arrival Weekday</label>
+              <select id="arrival_weekday" name="arrival_weekday">
+                <option value="0">0 - Monday</option>
+                <option value="1">1 - Tuesday</option>
+                <option value="2">2 - Wednesday</option>
+                <option value="3" selected>3 - Thursday</option>
+                <option value="4">4 - Friday</option>
+                <option value="5">5 - Saturday</option>
+                <option value="6">6 - Sunday</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="reserved_room_type">Reserved Room Type</label>
+              <select id="reserved_room_type" name="reserved_room_type"></select>
+            </div>
+            <div class="field">
+              <label for="meal">Meal Plan</label>
+              <select id="meal" name="meal"></select>
+            </div>
+            <div class="field">
+              <label for="deposit_type">Deposit Type</label>
+              <select id="deposit_type" name="deposit_type"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <h2 class="section-title">2. Guests &amp; Channel</h2>
+          <div class="grid-form">
+            <div class="field">
+              <label for="adults">Adults</label>
+              <input id="adults" name="adults" type="number" min="0" max="9" step="1" value="2" required />
+            </div>
+            <div class="field">
+              <label for="children">Children</label>
+              <input id="children" name="children" type="number" min="0" max="10" step="1" value="0" required />
+            </div>
+            <div class="field">
+              <label for="babies">Babies</label>
+              <input id="babies" name="babies" type="number" min="0" max="10" step="1" value="0" required />
+            </div>
+            <div class="field">
+              <label for="country">Country</label>
+              <select id="country" name="country"></select>
+            </div>
+            <div class="field">
+              <label for="customer_type">Customer Type</label>
+              <select id="customer_type" name="customer_type"></select>
+            </div>
+            <div class="field">
+              <label for="market_segment">Market Segment</label>
+              <select id="market_segment" name="market_segment"></select>
+            </div>
+            <div class="field">
+              <label for="distribution_channel">Distribution Channel</label>
+              <select id="distribution_channel" name="distribution_channel"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <h2 class="section-title">3. Guest History &amp; Requests</h2>
+          <div class="grid-form">
+            <div class="field">
+              <label for="is_repeated_guest">Repeated Guest</label>
+              <select id="is_repeated_guest" name="is_repeated_guest">
+                <option value="0" selected>0 - No</option>
+                <option value="1">1 - Yes</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="previous_cancellations">Previous Cancellations</label>
+              <input id="previous_cancellations" name="previous_cancellations" type="number" min="0" max="50" step="1" value="0" required />
+            </div>
+            <div class="field">
+              <label for="previous_bookings_not_canceled">Previous Non-Canceled Bookings</label>
+              <input id="previous_bookings_not_canceled" name="previous_bookings_not_canceled" type="number" min="0" max="100" step="1" value="0" required />
+            </div>
+            <div class="field">
+              <label for="booking_changes">Booking Changes</label>
+              <input id="booking_changes" name="booking_changes" type="number" min="0" max="30" step="1" value="0" required />
+            </div>
+            <div class="field">
+              <label for="days_in_waiting_list">Days in Waiting List</label>
+              <input id="days_in_waiting_list" name="days_in_waiting_list" type="number" min="0" max="500" step="1" value="0" required />
+            </div>
+            <div class="field">
+              <label for="required_car_parking_spaces">Car Parking Spaces</label>
+              <input id="required_car_parking_spaces" name="required_car_parking_spaces" type="number" min="0" max="5" step="1" value="0" required />
+            </div>
+            <div class="field">
+              <label for="total_of_special_requests">Special Requests</label>
+              <input id="total_of_special_requests" name="total_of_special_requests" type="number" min="0" max="10" step="1" value="1" required />
+            </div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <h2 class="section-title">4. Auto-Derived Features</h2>
+          <div class="grid-form">
+            <div class="field">
+              <label for="total_guests">Total Guests</label>
+              <input id="total_guests" name="total_guests" type="number" readonly />
+            </div>
+            <div class="field">
+              <label for="stay_cost">Stay Cost (ADR x Nights)</label>
+              <input id="stay_cost" name="stay_cost" type="number" step="0.01" readonly />
+            </div>
+            <div class="field">
+              <label for="adr_per_person">ADR per Person</label>
+              <input id="adr_per_person" name="adr_per_person" type="number" step="0.01" readonly />
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <aside class="card result-panel">
+        <button type="submit" form="bookingForm" class="btn-primary" id="predictBtn">
+          Predict Cancellation
+        </button>
+
+        <div class="prediction-box" id="predictionBox">
+          <div class="prediction-label">Prediction</div>
+          <div class="prediction-value" id="predictionValue">Ready</div>
+          <span class="source-tag" id="sourceTag">No request sent yet</span>
+        </div>
+
+        <div class="prob-list" id="probList">
+          <div>
+            <div class="prob-row-head">
+              <span>Not Canceled (Stay)</span>
+              <strong id="probStayText">--</strong>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill stay" id="probStayBar"></div>
+            </div>
+          </div>
+          <div>
+            <div class="prob-row-head">
+              <span>Canceled</span>
+              <strong id="probCancelText">--</strong>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill cancel" id="probCancelBar"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="error-box" id="errorBox"></div>
+
+        <details>
+          <summary>Inspect JSON payload</summary>
+          <pre id="payloadPreview"></pre>
+        </details>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const FALLBACK_OPTIONS = {
+      hotel: ["City Hotel", "Resort Hotel"],
+      meal: ["Bed and Breakfast", "Full Board", "Half Board", "Self Catering"],
+      country: [
+        "Albania", "Algeria", "Andorra", "Angola", "Antarctica", "Argentina", "Armenia", "Australia",
+        "Austria", "Azerbaijan", "Bahrain", "Bangladesh", "Belarus", "Belgium", "Bosnia and Herzegovina",
+        "Botswana", "Brazil", "Bulgaria", "Cabo Verde", "Cambodia", "Cameroon", "Cayman Islands",
+        "Chile", "China", "Colombia", "Costa Rica", "Croatia", "Cuba", "Cyprus", "Czechia", "Denmark",
+        "Djibouti", "Dominican Republic", "Ecuador", "Egypt", "Estonia", "Ethiopia", "Fiji", "Finland",
+        "France", "French Southern Territories", "Georgia", "Germany", "Ghana", "Gibraltar", "Greece",
+        "Guernsey", "Guyana", "Hong Kong", "Hungary", "Iceland", "India", "Indonesia",
+        "Iran, Islamic Republic of", "Iraq", "Ireland", "Isle of Man", "Israel", "Italy", "Jamaica",
+        "Japan", "Jordan", "Kazakhstan", "Kenya", "Kiribati", "Korea, Republic of", "Kuwait",
+        "Lao People's Democratic Republic", "Latvia", "Lebanon", "Libya", "Lithuania", "Luxembourg",
+        "Macao", "Malaysia", "Maldives", "Malta", "Mauritius", "Mexico", "Monaco", "Montenegro",
+        "Morocco", "Mozambique", "Myanmar", "Nepal", "Netherlands", "New Zealand", "Nicaragua",
+        "Nigeria", "North Macedonia", "Norway", "Oman", "Pakistan", "Paraguay", "Peru", "Philippines",
+        "Poland", "Portugal", "Puerto Rico", "Qatar", "Romania", "Russian Federation",
+        "Saint Kitts and Nevis", "San Marino", "Saudi Arabia", "Senegal", "Serbia", "Singapore",
+        "Slovakia", "Slovenia", "South Africa", "Spain", "Sri Lanka", "Suriname", "Sweden",
+        "Switzerland", "Syrian Arab Republic", "Taiwan, Province of China", "Tajikistan",
+        "Tanzania, United Republic of", "Thailand", "Timor-Leste", "Tunisia", "Türkiye", "Ukraine",
+        "United Arab Emirates", "United Kingdom", "United States", "Uruguay", "Uzbekistan",
+        "Venezuela, Bolivarian Republic of", "Viet Nam", "Zambia"
+      ],
+      market_segment: [
+        "Aviation", "Complementary", "Corporate", "Direct", "Groups",
+        "Offline Travel Agent/Tour Operator", "Online Travel Agent"
+      ],
+      distribution_channel: [
+        "Corporate", "Direct", "Global Distribution System", "Travel Agent/Tour Operator"
+      ],
+      reserved_room_type: ["A", "B", "C", "D", "E", "F", "G", "H", "L"],
+      deposit_type: ["No Deposit", "Non Refund", "Refundable"],
+      customer_type: ["Contract", "Group", "Transient", "Transient-Party"]
+    };
+
+    const DEFAULTS = {
+      hotel: "Resort Hotel",
+      lead_time: 35,
+      total_nights: 3,
+      average_daily_rate: 105,
+      arrival_weekday: 3,
+      reserved_room_type: "A",
+      meal: "Bed and Breakfast",
+      deposit_type: "No Deposit",
+      adults: 2,
+      children: 0,
+      babies: 0,
+      country: "Portugal",
+      customer_type: "Transient",
+      market_segment: "Online Travel Agent",
+      distribution_channel: "Travel Agent/Tour Operator",
+      is_repeated_guest: 0,
+      previous_cancellations: 0,
+      previous_bookings_not_canceled: 0,
+      booking_changes: 0,
+      days_in_waiting_list: 0,
+      required_car_parking_spaces: 0,
+      total_of_special_requests: 1
+    };
+
+    const PRESETS = {
+      low: {
+        ...DEFAULTS,
+        hotel: "Resort Hotel",
+        lead_time: 12,
+        total_nights: 3,
+        average_daily_rate: 98,
+        deposit_type: "No Deposit",
+        market_segment: "Direct",
+        distribution_channel: "Direct",
+        is_repeated_guest: 1,
+        previous_bookings_not_canceled: 2,
+        required_car_parking_spaces: 1,
+        total_of_special_requests: 2
+      },
+      high: {
+        ...DEFAULTS,
+        hotel: "City Hotel",
+        lead_time: 210,
+        total_nights: 4,
+        average_daily_rate: 135,
+        deposit_type: "Non Refund",
+        market_segment: "Groups",
+        distribution_channel: "Travel Agent/Tour Operator",
+        previous_cancellations: 2,
+        required_car_parking_spaces: 0,
+        total_of_special_requests: 0
+      }
+    };
+
+    const form = document.getElementById("bookingForm");
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const predictBtn = document.getElementById("predictBtn");
+    const predictionBox = document.getElementById("predictionBox");
+    const predictionValue = document.getElementById("predictionValue");
+    const sourceTag = document.getElementById("sourceTag");
+    const probStayText = document.getElementById("probStayText");
+    const probCancelText = document.getElementById("probCancelText");
+    const probStayBar = document.getElementById("probStayBar");
+    const probCancelBar = document.getElementById("probCancelBar");
+    const errorBox = document.getElementById("errorBox");
+    const payloadPreview = document.getElementById("payloadPreview");
+
+    function populateSelect(id, values, preferred) {
+      const select = document.getElementById(id);
+      if (!select || !Array.isArray(values) || values.length === 0) return;
+      const current = select.value || preferred;
+      select.innerHTML = "";
+      for (const val of values) {
+        const opt = document.createElement("option");
+        opt.value = val;
+        opt.textContent = val;
+        select.appendChild(opt);
+      }
+      if (values.includes(current)) {
+        select.value = current;
+      } else if (preferred && values.includes(preferred)) {
+        select.value = preferred;
+      }
+    }
+
+    function applyValues(values) {
+      for (const [key, val] of Object.entries(values)) {
+        const el = document.getElementById(key);
+        if (el) el.value = String(val);
+      }
+      updateDerivedFeatures();
+    }
+
+    function updateDerivedFeatures() {
+      const adults = Number(document.getElementById("adults").value) || 0;
+      const children = Number(document.getElementById("children").value) || 0;
+      const babies = Number(document.getElementById("babies").value) || 0;
+      const totalNights = Number(document.getElementById("total_nights").value) || 0;
+      const adr = Number(document.getElementById("average_daily_rate").value) || 0;
+
+      const totalGuests = adults + children + babies;
+      const stayCost = adr * totalNights;
+      const adrPerPerson = totalGuests > 0 ? adr / totalGuests : 0;
+
+      document.getElementById("total_guests").value = totalGuests;
+      document.getElementById("stay_cost").value = stayCost.toFixed(2);
+      document.getElementById("adr_per_person").value = adrPerPerson.toFixed(2);
+
+      payloadPreview.textContent = JSON.stringify({ features: collectFeatures() }, null, 2);
+    }
+
+    function collectFeatures() {
+      const intFields = new Set([
+        "lead_time", "adults", "children", "babies", "is_repeated_guest",
+        "previous_cancellations", "previous_bookings_not_canceled", "booking_changes",
+        "days_in_waiting_list", "required_car_parking_spaces", "total_of_special_requests",
+        "total_nights", "total_guests", "arrival_weekday"
+      ]);
+      const floatFields = new Set(["average_daily_rate", "stay_cost", "adr_per_person"]);
+
+      const features = {};
+      const elements = form.querySelectorAll("input[name], select[name]");
+      for (const el of elements) {
+        const name = el.name;
+        if (intFields.has(name)) {
+          features[name] = Number.parseInt(el.value, 10) || 0;
+        } else if (floatFields.has(name)) {
+          features[name] = Number.parseFloat(el.value) || 0;
+        } else {
+          features[name] = el.value;
+        }
+      }
+      return features;
+    }
+
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.classList.add("visible");
+    }
+
+    function clearError() {
+      errorBox.textContent = "";
+      errorBox.classList.remove("visible");
+    }
+
+    function renderResult(data) {
+      const probs = data.probabilities || {};
+      const entries = Object.entries(probs);
+      let stayProb = null;
+      let cancelProb = null;
+
+      for (const [label, prob] of entries) {
+        const lower = label.toLowerCase();
+        if (lower.includes("not") || lower.includes("stay") || lower === "0") {
+          stayProb = prob;
+        } else if (lower.includes("cancel") || lower === "1") {
+          cancelProb = prob;
+        }
+      }
+
+      if (stayProb === null && cancelProb !== null) stayProb = Math.max(0, 1 - cancelProb);
+      if (cancelProb === null && stayProb !== null) cancelProb = Math.max(0, 1 - stayProb);
+
+      const isCanceled = data.class_id === 1 || String(data.prediction).toLowerCase() === "canceled";
+      predictionBox.classList.remove("stay", "cancel");
+      predictionBox.classList.add(isCanceled ? "cancel" : "stay");
+      predictionValue.textContent = data.prediction ?? (isCanceled ? "Canceled" : "Not Canceled");
+      sourceTag.textContent = `Source: ${data.source || "api"}`;
+
+      if (stayProb !== null && cancelProb !== null) {
+        const stayPct = (stayProb * 100).toFixed(1) + "%";
+        const cancelPct = (cancelProb * 100).toFixed(1) + "%";
+        probStayText.textContent = stayPct;
+        probCancelText.textContent = cancelPct;
+        probStayBar.style.width = stayPct;
+        probCancelBar.style.width = cancelPct;
+      }
+    }
+
+    async function loadOptions() {
+      for (const [key, list] of Object.entries(FALLBACK_OPTIONS)) {
+        populateSelect(key, list, DEFAULTS[key]);
+      }
+      applyValues(DEFAULTS);
+
+      try {
+        const resp = await fetch("/api/options");
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const serverOptions = await resp.json();
+        for (const [key, list] of Object.entries(serverOptions)) {
+          populateSelect(key, list, DEFAULTS[key]);
+        }
+        statusDot.classList.add("online");
+        statusText.textContent = "UI server connected";
+      } catch (err) {
+        statusDot.classList.add("offline");
+        statusText.textContent = "Using built-in options (backend offline)";
+      }
+      updateDerivedFeatures();
+    }
+
+    form.addEventListener("input", updateDerivedFeatures);
+    form.addEventListener("change", updateDerivedFeatures);
+
+    document.getElementById("presetLowBtn").addEventListener("click", () => applyValues(PRESETS.low));
+    document.getElementById("presetHighBtn").addEventListener("click", () => applyValues(PRESETS.high));
+    document.getElementById("resetBtn").addEventListener("click", () => applyValues(DEFAULTS));
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearError();
+
+      const features = collectFeatures();
+      if (features.total_guests <= 0) {
+        showError("Total guests must be at least 1.");
+        return;
+      }
+
+      predictBtn.disabled = true;
+      predictBtn.textContent = "Predicting...";
+
+      try {
+        const resp = await fetch("/api/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ features })
+        });
+        const data = await resp.json();
+        if (!resp.ok) {
+          throw new Error(typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail || data, null, 2));
+        }
+        renderResult(data);
+      } catch (err) {
+        showError(
+          `Could not reach /api/predict.\n` +
+          `Make sure ui_app.py (and/or main.py + hotel_cancellation_pipeline.joblib) is running.\n\n` +
+          `Details: ${err.message}`
+        );
+      } finally {
+        predictBtn.disabled = false;
+        predictBtn.textContent = "Predict Cancellation";
+      }
+    });
+
+    loadOptions();
+  </script>
+</body>
+</html>
